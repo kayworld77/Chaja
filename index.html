@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The invitation stands after # and never leaves this phone. Nothing from other sites is loaded. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="차자 가족 초대">
+<meta property="og:description" content="우리 차가 어디 있는지 가족과 함께 봐요">
+<title>차자</title>
+<style>
+*{box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:#f5f7fc;color:#142542;font:16px/1.55 system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:420px;padding:36px 20px 48px}
+svg{display:block;margin:0 auto 14px}
+h1{text-wrap:balance;font-size:22px;line-height:1.35;text-align:center;margin:0 0 6px}
+.lead{text-align:center;color:#536682;margin:0 0 24px}
+section{background:#fff;border-radius:24px;padding:20px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 4px}
+p{margin:0}
+section p{color:#536682;font-size:14px}
+a.b{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:15px;padding:14px;margin-top:14px;background:#edf2ff;color:#1654ec}
+a.b.main{background:#1654ec;color:#fff}
+a.b:focus-visible{outline:3px solid #142542;outline-offset:2px}
+.warn{background:#fff1e6;color:#8a3d00;border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:15px}
+p.note{color:#7a879c;font-size:12px;text-align:center;margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<svg width="88" height="72" viewBox="0 0 88 72" aria-hidden="true"><rect x="14" y="50" width="12" height="16" rx="4" fill="#182949"/><rect x="62" y="50" width="12" height="16" rx="4" fill="#182949"/><rect x="18" y="10" width="52" height="34" rx="11" fill="#1654ec"/><rect x="24" y="16" width="40" height="18" rx="6" fill="#173363"/><rect x="8" y="30" width="72" height="27" rx="9" fill="#1654ec"/><rect x="14" y="39" width="12" height="7" rx="2" fill="#eeffff"/><rect x="62" y="39" width="12" height="7" rx="2" fill="#eeffff"/></svg>
+<h1 id="title"></h1>
+<p class="lead" id="lead"></p>
+<div class="warn" id="warn" hidden></div>
+<section id="get"><h2 id="getT"></h2><p id="getP"></p><a class="b main" id="getB"></a></section>
+<section id="open"><h2 id="openT"></h2><p id="openP"></p><a class="b" id="openB"></a></section>
+<p class="note" id="note"></p>
+</main>
+<script>
+'use strict';
+const ko={
+ title:'가족이 차자에 초대했어요',lead:'우리 차가 어디 있는지 함께 봐요',plain:'차자',
+ getT:'1. 앱 받기',getP:'내려받은 파일을 열어 설치하세요. 설치를 막는 안내가 나오면 ‘설정’에서 이 브라우저의 앱 설치를 허용해 주세요.',getB:'차자 받기',
+ openT:'2. 초대 열기',openP:'설치가 끝나면 이 화면으로 돌아와 누르세요. 이미 앱이 있으면 바로 누르면 돼요.',openB:'차자에서 초대 열기',
+ old:'이 초대는 시간이 지나 더는 쓸 수 없어요. 초대한 가족에게 링크를 새로 보내 달라고 해 주세요.',bad:'초대 링크가 일부 잘렸어요. 받은 링크 전체를 다시 눌러 주세요.',
+ note:'차자는 휴대폰마다 무작위 번호로 사용 수만 집계해요. 이름, 위치, 사진은 보내지 않아요.',
+ ios:'차자는 안드로이드 휴대폰에서만 쓸 수 있어요.',fail:'앱 파일을 찾지 못했어요. 잠시 뒤 다시 열어 주세요.',
+ loading:'앱 파일을 준비하고 있어요…',newlink:'이 링크로는 앱을 받을 수 없어요. 초대한 가족에게 링크를 새로 보내 달라고 해 주세요.'};
+const en={
+ title:'Your family invited you to Chaja',lead:'See together where the car is parked',plain:'Chaja',
+ getT:'1. Get the app',getP:'Open the downloaded file to install it. If the phone blocks it, allow this browser to install apps in Settings.',getB:'Download Chaja',
+ openT:'2. Open the invitation',openP:'Come back to this page after installing. If you already have the app, just tap here.',openB:'Open in Chaja',
+ old:'This invitation has expired. Ask your family to send a new link.',bad:'Part of the link is missing. Please tap the whole link you received.',
+ note:'Chaja counts users by a random number per phone only. No name, place or photo is sent.',
+ ios:'Chaja works on Android phones only.',fail:'The app file was not found. Please try again later.',
+ loading:'Preparing the app file…',newlink:'This link cannot give you the app. Ask your family to send a new link.'};
+const korean=(navigator.language||'ko').toLowerCase().startsWith('ko'),t=korean?ko:en,$=id=>document.getElementById(id);
+document.documentElement.lang=korean?'ko':'en';
+for(const id of ['title','lead','getT','getP','getB','openT','openP','openB','note']) $(id).textContent=t[id];
+const warn=s=>{ $('warn').textContent=s; $('warn').hidden=false; };
+// After ~ comes the key of the sealed install file (docs/build.md). It stays in this page: the part after # is never sent.
+const ua=navigator.userAgent,[code,key='']=location.hash.slice(1).split('~'),keyOk=/^[A-Za-z0-9_-]{43}$/.test(key);
+const good=/^[0-9]{13}\/[pn]\/[a-zA-Z0-9_-]{122}$/.test(code);
+const ready=()=>good && Number(code.slice(0,13))>Date.now();
+// Another invitation in the same tab changes only this part of the address.
+addEventListener('hashchange',()=>location.reload());
+if(!code) { $('title').textContent=t.plain; $('open').hidden=true; }
+else if(!good) { warn(t.bad); $('open').hidden=true; }
+else if(!ready()) { warn(t.old); $('open').hidden=true; }
+else {
+ // A phone without the app stays on this page.
+ $('openB').href='intent://join/'+code+'#Intent;scheme=chaja;package=kr.chaja;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+ $('openB').addEventListener('click',e=>{ if(!ready()) { e.preventDefault(); warn(t.old); $('open').hidden=true; } });
+}
+if(/iPhone|iPad|iPod/.test(ua)) { warn(t.ios); $('get').hidden=true; $('open').hidden=true; }
+else {
+ // The sealed file is opened here with the key of the invitation, and saved as the app. A plain file is only there
+ // until every phone can open sealed ones.
+ fetch('latest.json',{cache:'no-cache'}).then(r=>r.json()).then(async v=>{
+  if(v.sealed && keyOk) {
+   if(!/^Chaja_v[0-9.]+\.bin$/.test(v.sealed) || !/^[0-9.]+$/.test(v.name) || !/^[0-9a-f]{64}$/.test(v.sha256)) throw 0;
+   $('getB').textContent=t.loading;
+   const data=new Uint8Array(await (await fetch(v.sealed,{cache:'no-cache'})).arrayBuffer());
+   if(data.length<32 || String.fromCharCode(...data.slice(0,4))!=='CHJ1') throw 0;
+   const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+   const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+   const apk=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(4,16)},k,data.slice(16));
+   const hex=[...new Uint8Array(await crypto.subtle.digest('SHA-256',apk))].map(b=>b.toString(16).padStart(2,'0')).join('');
+   if(hex!==v.sha256) throw 0;
+   $('getB').href=URL.createObjectURL(new Blob([apk],{type:'application/vnd.android.package-archive'}));
+   $('getB').download='Chaja_v'+v.name+'.apk';
+   $('getB').textContent=t.getB;
+   return;
+  }
+  if(!/^Chaja_v[0-9.]+\.apk$/.test(v.file||'')) throw 1;
+  $('getB').href=v.file;
+ }).catch(e=>{ warn(e===1?t.newlink:t.fail); $('getB').hidden=true; });
+ $('getB').addEventListener('click',()=>{ $('getB').classList.remove('main'); $('openB').classList.add('main'); });
+ // The window inside KakaoTalk cannot save an app. Continue in the browser of the phone.
+ if(/KAKAOTALK/i.test(ua)) location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+}
+</script>
+</body>
+</html>
